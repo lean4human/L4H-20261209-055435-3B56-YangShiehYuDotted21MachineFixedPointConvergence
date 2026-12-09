@@ -24,6 +24,30 @@
           "value": "这个猜想确定了两栈机器可能出现的周期。机器保持排列的长度和元素，因此在每个有限的排列集合上，从任一排列出发都能到达不动点，等价于不存在长度至少为 2 的循环。"
         }
       },
+      "review": {
+        "boundary_cases": "The singleton input is fixed. A starting fixed point admits t = 0 and t = 1. Empty lists appear in the implementation as recursion bases, and n = 0 is outside the conjecture.",
+        "correspondence": {
+          "conclusion": "There exists a natural time t at which the image after t passes equals its successor under the machine, so the image is fixed.",
+          "correspondence": "List permutation captures exactly the paper's input set. The Lean runs stop at the first smaller value, compose the run-reversal formula with West's recursion, and use Function.iterate for repeated passes.",
+          "definitions": "Section 2 defines strict prefix minima and maximal valley runs. Proposition 3.5 identifies the first pass with run reversal. Section 1 defines West's greedy pass and puts it second.",
+          "hypotheses": "The only input conditions are positive n and membership in S_n, encoded by 1 ≤ n and w.Perm (List.range' 1 n). All subsequent passes preserve membership.",
+          "reviewer": "site-review-42ibHyCnwwpn2M1YyI3lk81KpbPh0N2iT61-1qoMGkY",
+          "scope": "The last sentence on p. 10 is equivalent on finite S_n. The p. 10 question about the count for the 12̇-machine and the p. 11 extensions to Coxeter groups, words and partition diagrams are separate questions.",
+          "source_statement": "Conjecture 6.2 of arXiv:2411.11914v2, §6, p. 11, asks whether every permutation of every positive length reaches a fixed point of the 21̇-machine after finitely many passes."
+        },
+        "dependencies": "The model uses the published Proposition 3.5 formula, West's greedy rule in Section 1, and Mathlib list and iterate operations. The convergence proof is independently compiled from the fixed TrureTuring declaration.",
+        "domains": "Natural n with 1 ≤ n and lists containing each of 1 through n once represent the complete domain of permutations in the conjecture. Natural t represents a finite nonnegative number of passes.",
+        "evidence": {
+          "audit_sha256": "52a5477931d9c0aa367a0b27712f6487f2d41314d5356cfe8f7729316b556874",
+          "owner_pull_request": 1,
+          "proposal_sha256": "eba2e08b61bad3f2dd91c224a20520b4e8f6da9064f8ff8256e7f228da183702"
+        },
+        "nonvacuity": "List.range' 1 n gives an input for every positive n. At n = 2 the input [2, 1] reaches the fixed point [1, 2] in one pass.",
+        "preparer": "site-publication-536bc0441f6efd12a1138ed0418bd969affc6abb",
+        "reviewer": "site-review-42ibHyCnwwpn2M1YyI3lk81KpbPh0N2iT61-1qoMGkY",
+        "source_sha256": "0345695c60c912c68d9d1e5657c8109b5f758e83f2702afaf1176b786d3b4934",
+        "target_digest": "9cf2d595700c888450e7cd9a06125de8cefa527390cd4e0889214d1367fc1f53"
+      },
       "source": {
         "authors": [
           "Michael Yang",
@@ -36,7 +60,7 @@
         "revision": "536bc0441f6efd12a1138ed0418bd969affc6abb",
         "sha256": "0345695c60c912c68d9d1e5657c8109b5f758e83f2702afaf1176b786d3b4934"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "9cf2d595700c888450e7cd9a06125de8cefa527390cd4e0889214d1367fc1f53"
     }
   }
