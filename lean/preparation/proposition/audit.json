@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For n = 1 the only list is [1]. The n = 0 case and lists with repeated values, missing values or a zero lie outside the stated permutation domain.",
+      "clause": "positive-length-permutations",
+      "conclusion": "Every order of the prescribed entries has an eventual fixed-point witness. The property is quantified over all permutations rather than over a selected input list.",
+      "definitions": "Section 2 on p. 3 defines S_n as permutations of {1, …, n}. List.range' 1 n lists exactly those n consecutive values, and List.Perm expresses equality of multiplicities.",
+      "dependencies": "Mathlib's permutation relation and the range' constructor encode the ordered words on the alphabet chosen by the authors in Section 2.",
+      "hypotheses": "The guard 1 ≤ n retains precisely the positive lengths in the source. The permutation hypothesis forces the length to be n and each value from 1 to n to occur once.",
+      "nonvacuity": "For each positive n the list List.range' 1 n itself satisfies the permutation hypothesis by reflexivity. For n = 2 both [1, 2] and [2, 1] satisfy it.",
+      "quantifiers": "Conjecture 6.2 on p. 11 asks for every n at least one and every permutation in that S_n. Lean quantifies first over n and then over the list that encodes the permutation.",
+      "scope_and_credit": "The domain comes from Section 2 and Conjecture 6.2 of arXiv:2411.11914v2 by Michael Yang, Hansen Shieh and Ashley Yu.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first item is a valley by the empty preceding prefix. A smaller next item creates a singleton run, and a final run consumes the whole remaining suffix if it has no smaller entry.",
+      "clause": "valley-runs-and-first-pass",
+      "conclusion": "The recursion gives the maximal consecutive blocks V₁ through Vₖ of Section 2. map reverse followed by flatten yields rev(V₁) through rev(Vₖ) in the same block order, the formula for s₂₁̇ in Proposition 3.5.",
+      "definitions": "In Section 2 a valley is a strict left-to-right minimum. The head v is the minimum seen so far. takeWhile keeps exactly the successive values at least v, and dropWhile starts the recursion at the first value below v, which is the next strict minimum.",
+      "dependencies": "Section 2, p. 3, defines the runs. Proposition 3.5, p. 6, identifies their reversal with the dotted stack map. Its convention for the dot is also covered by Theorem 2.1.",
+      "hypotheses": "The input permutation ensures distinct entries. Within a run the later values are strictly larger than v. The Boolean non-strict test includes precisely that same prefix on these inputs.",
+      "nonvacuity": "The Section 2 example 24315 splits as 243 and 15. Their reversals are 342 and 51, so the first pass produces 34251.",
+      "quantifiers": "For every w representing a permutation in S_n, the partition and concatenated run reversals are computed at each occurrence of the dotted first pass.",
+      "scope_and_credit": "The formula identifying the operational dotted stack with run reversal is due to Yang, Shieh and Yu. Lean defines the first pass using their proved formula.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty stack accepts the next input. With no input left the result is the remaining stack read from its head, and if the stack also is empty the result is empty.",
+      "clause": "west-stack-pass",
+      "conclusion": "The pop branch outputs top and retains x for the next comparison. The push branch consumes x, and the empty-input branch returns the stack in pop order. These are West's push, pop and flush operations.",
+      "definitions": "West's right-greedy map in Section 1, p. 1, keeps the stack increasing from top to bottom. With the top stored at the list head, a top smaller than the next input must pop, and a larger top permits that input to push.",
+      "dependencies": "Section 1 and Figure 1 specify the greedy stack behavior. The recursive calls decrease the pair of input and stack lengths, by consuming input on push or shortening the stack on pop.",
+      "hypotheses": "Items are pairwise distinct because the dotted first pass only reorders them. On a nonempty stack the branches top < x and x < top therefore exhaust the valid input cases.",
+      "nonvacuity": "For input [3, 1, 2, 4] the algorithm pushes 3 and 1, pops 1 before pushing 2, pops 2 and 3 before pushing 4, and flushes 4. This gives [1, 2, 3, 4] as in Figure 1 on p. 2.",
+      "quantifiers": "The second pass processes each entry of the first-pass output from left to right, and the same procedure is applied after the dotted pass at each machine iteration.",
+      "scope_and_credit": "This is Julian West's deterministic stack-sorting pass as used by Yang, Shieh and Yu. The source adds the dotted-pattern pass to make its two-stack machine.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Each pass preserves the singleton [1]. A run of length one contributes one item to the first-pass output and undergoes the usual West recursion.",
+      "clause": "machine-composition",
+      "conclusion": "The map is the p. 2 composition s ∘ s₂₁̇ and a self-map of each S_n. Greedy transfers and the final flush output each item exactly once.",
+      "definitions": "Section 1 on p. 2 defines the dotted machine as s composed with s₂₁̇. The call to dotted21WestRun with empty stack takes dotted21Stack w as its input, so the first pass executes before West's.",
+      "dependencies": "The order of composition is specified in Section 1, p. 2. Proposition 3.5 supplies the first pass and the Section 1 greedy rule supplies the second.",
+      "hypotheses": "The source equivalence for the first pass applies to permutations. Run reversal preserves all multiplicities, so the input to West's pass is another permutation of the original entries.",
+      "nonvacuity": "For 24315 the dotted pass gives 34251 and West's stack gives 32415. This yields an instance of the actual two-pass map on S₅.",
+      "quantifiers": "For each w in any positive-length S_n, the same ordered pair of passes defines one application of the 21̇-machine.",
+      "scope_and_credit": "The two-pass 21̇-machine is the construction of Yang, Shieh and Yu. Conjecture 6.1 instead counts inputs sorted by the 12̇-machine, whose first pass reverses peak runs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A starting fixed point permits t = 0. If an application count must be positive, its successor is also a witness because all subsequent iterates stay fixed.",
+      "clause": "eventual-fixed-point",
+      "conclusion": "Equality of the two successive iterates is exactly fixedness of M^[t] w. On the finite set S_n a deterministic orbit eventually cycles, so this happens for every input exactly when no cycle has length at least two, as stated at the foot of p. 10.",
+      "definitions": "Function.iterate has the zero iterate equal to the identity and its successor law identifies M^[t + 1] w with M (M^[t] w).",
+      "dependencies": "Sections 1 and 2 and Proposition 3.5 specify the machine, and Function.iterate expresses its repetitions. Entry preservation and finiteness of S_n give the equivalence with the p. 10 cycle formulation.",
+      "hypotheses": "For positive n each iterate remains in S_n because both stack passes preserve the entries. There is no premise that the input is sortable or already periodic.",
+      "nonvacuity": "At n = 1, [1] witnesses t = 0. At n = 2 the input [2, 1] is sent to [1, 2], which stays fixed, so t = 1 is a witness for that input.",
+      "quantifiers": "The existential time t is chosen after n and w. This is a finite natural iteration count for every starting permutation, as in Conjecture 6.2, with no uniform bound asserted.",
+      "scope_and_credit": "Conjecture 6.2 is due to Yang, Shieh and Yu. Their Lemma 4.3 and Theorem 4.4 characterize and count fixed points. The fixed TrureTuring result proves convergence for every permutation.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "eba2e08b61bad3f2dd91c224a20520b4e8f6da9064f8ff8256e7f228da183702",
+  "repository": "lean4human/L4H-20261209-055435-3B56-YangShiehYuDotted21MachineFixedPointConvergence",
+  "reviewer_operation": "site-review-42ibHyCnwwpn2M1YyI3lk81KpbPh0N2iT61-1qoMGkY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Section 6, p. 11, states the universal positive-length fixed-point conjecture. The five clauses cover its input domain, the valley-run expression proved in Proposition 3.5, West's operational stack pass, the composition in Section 1, and eventual fixedness. A cycle of length at least two prevents its own points from ever being fixed. Conversely, since the maps permute the entries, every forward orbit lies in finite S_n and enters a cycle, so the p. 10 no-cycle assertion forces eventual fixedness. The separate Conjecture 6.1 concerns a one-pass enumeration for the 12̇-machine, and the closing question considers extending the maps beyond permutations.",
+  "source_digest": "0345695c60c912c68d9d1e5657c8109b5f758e83f2702afaf1176b786d3b4934",
+  "target_id": "proposition"
+}

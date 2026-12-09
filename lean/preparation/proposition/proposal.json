@@ -1,0 +1,101 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Write permutations in $S_n$ as lists of the numbers $1,\\ldots,n$, each occurring once.",
+      "id": "positive-length-permutations",
+      "lean_fragment": "∀ n : ℕ, 1 ≤ n → ∀ w : List ℕ, w.Perm (List.range' 1 n) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A valley is an entry smaller than every entry before it, so the first entry is a valley. Split a permutation into consecutive runs starting at its valleys. The map $r$ reverses each run and concatenates the reversed runs in their original order, as in Proposition 3.5.",
+      "id": "valley-runs-and-first-pass",
+      "lean_fragment": "def dotted21ValleyRuns : List ℕ → List (List ℕ)\n  | [] => []\n  | valley :: tail =>\n      (valley :: tail.takeWhile (fun x => decide (valley ≤ x))) ::\n        dotted21ValleyRuns (tail.dropWhile (fun x => decide (valley ≤ x)))\ntermination_by w => w.length\ndecreasing_by\n  exact Nat.lt_succ_of_le (List.length_dropWhile_le _ _)\n\n/-- The dotted stack map in Proposition 3.5 reverses each run in place. -/\ndef dotted21Stack (w : List ℕ) : List ℕ :=\n  (dotted21ValleyRuns w).map List.reverse |>.flatten",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For West's map $s$, begin with an empty stack. For each input entry, repeatedly pop the top onto the output while the top is smaller than that entry, then push the entry. After consuming the input, pop the remaining stack onto the output.",
+      "id": "west-stack-pass",
+      "lean_fragment": "private def dotted21WestRun (stack input : List ℕ) : List ℕ :=\n  match input, stack with\n  | [], stack => stack\n  | x :: xs, [] => dotted21WestRun [x] xs\n  | x :: xs, top :: rest =>\n      if top < x then top :: dotted21WestRun rest (x :: xs)\n      else dotted21WestRun (x :: top :: rest) xs\ntermination_by (input.length, stack.length)\ndecreasing_by all_goals simp_wf; omega",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "One application of the machine is $M=s\\circ r$.",
+      "id": "machine-composition",
+      "lean_fragment": "def dotted21Machine (w : List ℕ) : List ℕ :=\n  dotted21WestRun [] (dotted21Stack w)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $M$ be the $2\\dot{1}$-machine from the assumptions below. Prove that for every integer $n\\ge 1$ and every permutation $\\pi\\in S_n$, there is an integer $t\\ge 0$ such that\n$$M^{t+1}(\\pi)=M^t(\\pi).$$\nHere $M^0$ is the identity map, so the equality means that the permutation reached after $t$ applications is a fixed point.",
+      "id": "eventual-fixed-point",
+      "lean_fragment": "∃ t : ℕ, (dotted21Machine^[t + 1]) w = (dotted21Machine^[t]) w",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-536bc0441f6efd12a1138ed0418bd969affc6abb",
+  "reading": {
+    "en": {
+      "contribution": "The Lean proposition specifies the two passes, the full positive-length permutation domain and equality of successive iterates as the fixed-point test.",
+      "credit": "Michael Yang, Hansen Shieh and Ashley Yu state Conjecture 6.2 in arXiv:2411.11914v2 and prove the first-pass formula in Proposition 3.5. West supplies the second pass. TrureTuring proves convergence in the resulting model.",
+      "motivation": "The conjecture determines whether iterating the two-stack 21̇-machine can produce a nontrivial period on any symmetric group.",
+      "statement": "Let $M$ be the $2\\dot{1}$-machine from the assumptions below. Prove that for every integer $n\\ge 1$ and every permutation $\\pi\\in S_n$, there is an integer $t\\ge 0$ such that\n$$M^{t+1}(\\pi)=M^t(\\pi).$$\nHere $M^0$ is the identity map, so the equality means that the permutation reached after $t$ applications is a fixed point.",
+      "title": "Eventual fixed points of the 21̇-machine (Yang–Shieh–Yu, Conjecture 6.2)"
+    },
+    "zh": {
+      "contribution": "Lean 用列表排列关系刻画所有正长度排列，并按原论文的次序定义两遍栈操作，用相邻迭代相等表达达到不动点。",
+      "credit": "Michael Yang、Hansen Shieh 和 Ashley Yu 在 arXiv:2411.11914v2 提出猜想 6.2，并在命题 3.5 证明第一遍的谷段公式。第二遍使用 West 的映射。TrureTuring 给出了收敛证明。",
+      "motivation": "该猜想确定两栈 21̇ 机器反复作用于每个对称群时，是否可能出现长度至少为二的循环。",
+      "statement": "设 $M$ 为下述 $2\\dot{1}$ 机器。证明对每个整数 $n\\ge 1$ 和每个排列 $\\pi\\in S_n$，都存在整数 $t\\ge 0$，使得\n$$M^{t+1}(\\pi)=M^t(\\pi).$$\n其中 $M^0$ 为恒等映射，因此该等式表示迭代 $t$ 次后到达一个不动点。",
+      "title": "21̇ 机器最终到达不动点（Yang–Shieh–Yu 猜想 6.2）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-055435-3B56-YangShiehYuDotted21MachineFixedPointConvergence",
+  "review_scope": {
+    "boundary_cases": "The singleton input is fixed. A starting fixed point admits t = 0 and t = 1. Empty lists appear in the implementation as recursion bases, and n = 0 is outside the conjecture.",
+    "correspondence": {
+      "conclusion": "There exists a natural time t at which the image after t passes equals its successor under the machine, so the image is fixed.",
+      "correspondence": "List permutation captures exactly the paper's input set. The Lean runs stop at the first smaller value, compose the run-reversal formula with West's recursion, and use Function.iterate for repeated passes.",
+      "definitions": "Section 2 defines strict prefix minima and maximal valley runs. Proposition 3.5 identifies the first pass with run reversal. Section 1 defines West's greedy pass and puts it second.",
+      "hypotheses": "The only input conditions are positive n and membership in S_n, encoded by 1 ≤ n and w.Perm (List.range' 1 n). All subsequent passes preserve membership.",
+      "reviewer": "site-review-42ibHyCnwwpn2M1YyI3lk81KpbPh0N2iT61-1qoMGkY",
+      "scope": "The last sentence on p. 10 is equivalent on finite S_n. The p. 10 question about the count for the 12̇-machine and the p. 11 extensions to Coxeter groups, words and partition diagrams are separate questions.",
+      "source_statement": "Conjecture 6.2 of arXiv:2411.11914v2, §6, p. 11, asks whether every permutation of every positive length reaches a fixed point of the 21̇-machine after finitely many passes."
+    },
+    "dependencies": "The model uses the published Proposition 3.5 formula, West's greedy rule in Section 1, and Mathlib list and iterate operations. The convergence proof is independently compiled from the fixed TrureTuring declaration.",
+    "domains": "Natural n with 1 ≤ n and lists containing each of 1 through n once represent the complete domain of permutations in the conjecture. Natural t represents a finite nonnegative number of passes.",
+    "nonvacuity": "List.range' 1 n gives an input for every positive n. At n = 2 the input [2, 1] reaches the fixed point [1, 2] in one pass.",
+    "preparer": "site-publication-536bc0441f6efd12a1138ed0418bd969affc6abb",
+    "reviewer": "site-review-42ibHyCnwwpn2M1YyI3lk81KpbPh0N2iT61-1qoMGkY",
+    "source_sha256": "0345695c60c912c68d9d1e5657c8109b5f758e83f2702afaf1176b786d3b4934",
+    "target_digest": "9cf2d595700c888450e7cd9a06125de8cefa527390cd4e0889214d1367fc1f53"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Michael Yang",
+      "Hansen Shieh",
+      "Ashley Yu"
+    ],
+    "locator": "Section 6, Conjecture 6.2 (printed p. 11). The preceding conjecture about cycles of length at least two is on printed p. 10.",
+    "path": "README.md",
+    "prior_credit": "Yang, Shieh, and Yu establish the valley-run formula for the first stack map in Proposition 3.5. TrureTuring proves the full eventual fixed-point conjecture for this formula composed with West's stack map in D5.S1.Words.Patterns.ShiehYangYuMachineConvergence.result at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+    "revision": "536bc0441f6efd12a1138ed0418bd969affc6abb",
+    "sha256": "0345695c60c912c68d9d1e5657c8109b5f758e83f2702afaf1176b786d3b4934"
+  },
+  "source_digest": "0345695c60c912c68d9d1e5657c8109b5f758e83f2702afaf1176b786d3b4934",
+  "sources": {
+    "README.md": {
+      "sha256": "0345695c60c912c68d9d1e5657c8109b5f758e83f2702afaf1176b786d3b4934"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.List.TakeWhile\nimport Mathlib.Logic.Function.Iterate\n\n/-- Split at the entries that are strictly smaller than all preceding entries. -/\ndef dotted21ValleyRuns : List ℕ → List (List ℕ)\n  | [] => []\n  | valley :: tail =>\n      (valley :: tail.takeWhile (fun x => decide (valley ≤ x))) ::\n        dotted21ValleyRuns (tail.dropWhile (fun x => decide (valley ≤ x)))\ntermination_by w => w.length\ndecreasing_by\n  exact Nat.lt_succ_of_le (List.length_dropWhile_le _ _)\n\n/-- The dotted stack map in Proposition 3.5 reverses each run in place. -/\ndef dotted21Stack (w : List ℕ) : List ℕ :=\n  (dotted21ValleyRuns w).map List.reverse |>.flatten\n\n/-- Pop a smaller top entry, otherwise push, and flush once the input is empty. -/\nprivate def dotted21WestRun (stack input : List ℕ) : List ℕ :=\n  match input, stack with\n  | [], stack => stack\n  | x :: xs, [] => dotted21WestRun [x] xs\n  | x :: xs, top :: rest =>\n      if top < x then top :: dotted21WestRun rest (x :: xs)\n      else dotted21WestRun (x :: top :: rest) xs\ntermination_by (input.length, stack.length)\ndecreasing_by all_goals simp_wf; omega\n\n/-- Apply the dotted stack map followed by West's stack-sorting map. -/\ndef dotted21Machine (w : List ℕ) : List ℕ :=\n  dotted21WestRun [] (dotted21Stack w)\n\n/-- Yang, Shieh and Yu, Conjecture 6.2. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ w : List ℕ, w.Perm (List.range' 1 n) →\n    ∃ t : ℕ, (dotted21Machine^[t + 1]) w = (dotted21Machine^[t]) w\n",
+    "state": "preparing",
+    "target_digest": "9cf2d595700c888450e7cd9a06125de8cefa527390cd4e0889214d1367fc1f53"
+  },
+  "target_id": "proposition"
+}
