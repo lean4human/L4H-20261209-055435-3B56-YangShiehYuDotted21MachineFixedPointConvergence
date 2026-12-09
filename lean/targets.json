@@ -9,5 +9,35 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-055435-3B56-YangShiehYuDotted21MachineFixedPointConvergence",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $M$ be the $2\\dot{1}$-machine from the assumptions below. Prove that for every integer $n\\ge 1$ and every permutation $\\pi\\in S_n$, there is an integer $t\\ge 0$ such that\n$$M^{t+1}(\\pi)=M^t(\\pi).$$\nHere $M^0$ is the identity map, so the equality means that the permutation reached after $t$ applications is a fixed point.",
+          "title": "Eventual fixed points of the 21̇-machine (Yang–Shieh–Yu, Conjecture 6.2)",
+          "value": "The conjecture determines the possible periods of this two-stack machine. Since the machine maps each finite set of permutations of a given length into itself, reaching a fixed point from every starting permutation is equivalent to the absence of cycles of length at least two."
+        },
+        "zh": {
+          "statement": "设 $M$ 为下述 $2\\dot{1}$ 机器。证明对每个整数 $n\\ge 1$ 和每个排列 $\\pi\\in S_n$，都存在整数 $t\\ge 0$，使得\n$$M^{t+1}(\\pi)=M^t(\\pi).$$\n其中 $M^0$ 为恒等映射，因此该等式表示迭代 $t$ 次后到达一个不动点。",
+          "title": "21̇ 机器最终到达不动点（Yang–Shieh–Yu 猜想 6.2）",
+          "value": "这个猜想确定了两栈机器可能出现的周期。机器保持排列的长度和元素，因此在每个有限的排列集合上，从任一排列出发都能到达不动点，等价于不存在长度至少为 2 的循环。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Michael Yang",
+          "Hansen Shieh",
+          "Ashley Yu"
+        ],
+        "locator": "Section 6, Conjecture 6.2 (printed p. 11). The preceding conjecture about cycles of length at least two is on printed p. 10.",
+        "path": "README.md",
+        "prior_credit": "Yang, Shieh, and Yu establish the valley-run formula for the first stack map in Proposition 3.5. TrureTuring proves the full eventual fixed-point conjecture for this formula composed with West's stack map in D5.S1.Words.Patterns.ShiehYangYuMachineConvergence.result at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+        "revision": "536bc0441f6efd12a1138ed0418bd969affc6abb",
+        "sha256": "0345695c60c912c68d9d1e5657c8109b5f758e83f2702afaf1176b786d3b4934"
+      },
+      "state": "preparing",
+      "target_digest": "9cf2d595700c888450e7cd9a06125de8cefa527390cd4e0889214d1367fc1f53"
+    }
+  }
 }
